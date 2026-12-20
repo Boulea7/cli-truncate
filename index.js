@@ -201,6 +201,20 @@ export default function cliTruncate(text, columns, options = {}) {
 			return;
 		}
 
+		// A wide character can fit the full budget but neither half. Joining the
+		// marker to a character can change its width, so measure the result.
+		if (position === 'middle' && left === '' && right === '') {
+			const prefix = sliceLeft(available);
+			if (stringWidth(stripAnsi(prefix).trim()) > 0 && stringWidth(prefix + marker) <= columns) {
+				return prefix + marker;
+			}
+
+			const suffix = sliceRight(available);
+			if (stringWidth(stripAnsi(suffix).trim()) > 0 && stringWidth(marker + suffix) <= columns) {
+				return marker + suffix;
+			}
+		}
+
 		if (position === 'start') {
 			return prependWithInheritedStyleFromStart(marker, right);
 		}

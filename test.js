@@ -186,6 +186,23 @@ test('truncationCharacter option', () => {
 	}
 });
 
+test('middle keeps text when neither half fits a character', () => {
+	const options = {position: 'middle', truncationCharacter: ''};
+	assert.equal(cliTruncate('안녕하세요', 2, options), '안');
+	assert.equal(cliTruncate('a中文', 1, options), 'a');
+	assert.equal(cliTruncate('中文a', 2, {position: 'middle'}), '…a');
+	assert.equal(cliTruncate('안녕하세요', 3, {position: 'middle', space: true}), '안…');
+	assert.equal(cliTruncate('안녕하세요', 2, {position: 'middle'}), '…');
+});
+
+test('middle only adds visible text that fits together with the marker', () => {
+	const options = {position: 'middle'};
+	assert.equal(cliTruncate('♥中文', 1, {...options, truncationCharacter: '\u{FE0F}'}), '\u{FE0F}');
+	assert.equal(cliTruncate('1中文', 1, {...options, truncationCharacter: '\u{FE0F}\u{20E3}'}), '\u{FE0F}\u{20E3}');
+	assert.equal(cliTruncate('中文 ', 2, options), '…');
+	assert.equal(cliTruncate(' 中文', 1, {...options, truncationCharacter: ''}), '');
+});
+
 test('empty truncation character keeps text at one column', () => {
 	assert.equal(cliTruncate('abc', 1, {truncationCharacter: ''}), 'a');
 	assert.equal(cliTruncate('abc', 1, {position: 'start', truncationCharacter: ''}), 'c');
